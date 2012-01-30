@@ -88,10 +88,31 @@ A mapped index is represented as a class inheriting from `HasDocumentIndex`. Her
         }
     }
 
-First, this class as a property `Author` which will be the author of the blog post. Then there is a `Describe` method which is used to create an index entry for each `BlogPost` instance passed to it. Those entries will be save in the database as records with an identifier, a foreign key to the `Document` table and an `Author` column. 
+First, this class has a property `Author` which will be the author of the blog post. Then there is a `Describe` method which is used to create an index entry for each `BlogPost` instance passed to it. Those entries will be save in the database as records with an identifier, a foreign key to the `Document` table and an `Author` column. 
 
-# Using the index to query documents 
+In order to have this index be used whenever a `BlogPost` is created, updated or delete, it needs to be registered with the store like this:
+
+    store.RegisterIndexes<BlogPostByAuthor>();
+
+### Using the map index to query documents
+
+Queries are executed directly on the map index. You can use either `QueryIndex<TIndex>()` to query the index itself, or `QueryByMappedIndex<TIndex, TResult>()` on an `ISession` instance to retrieve the associated documents.
+
+// loading blog posts by author
+using (var session = store.CreateSession())
+{
+    var ps = session.QueryByMappedIndex<BlogPostByAuthor, BlogPost>(
+        query => query.Where(x => x.Author.StartsWith("B"))
+    );
+
+    foreach (var p in ps)
+    {
+        Console.WriteLine(p.Author); // > Bill
+    }
+}
+
+This example demonstrates how to use the index to query `BlogPost` by their `Author` property.
 
 ## Using map/reduce indexes
 ### Creating a map/reduce index 
-### Using the index to load documents 
+### Using the map/reduce index to query documents 
