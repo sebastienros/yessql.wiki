@@ -54,10 +54,26 @@ The store will behave as a factory for database transactions. In YesSql they are
 A call to `session.Commit()` is mandatory in order to commit the transaction. Otherwise the changes would not be taken into account. This is a key principle in YesSql to provide transaction commits.
 
 ## Loading a document 
+Now that a document has been saved in the store, we might need to retrieve it. It can be done in various ways which will all be explored, but the simplest one is to load a document by its type only.
+
+    // loading a single blog post
+    using(var session = store.CreateSession())
+    {
+        var p = session.QueryDocument<BlogPost>(query => query.FirstOrDefault());
+        Console.WriteLine(p.Title); // > Hello YesSql
+    }
+
+Using the `QueryDocument` method doesn't give access to the inner properties of the documents themselves, which is a major limitations for most real scenarios. To do such queries, you will need to create some dedicated indexes.
 
 ## Querying documents
-### Creating an index 
-### Using the index to load documents 
+In YesSql queries are executed on materialized views called indexes. There are two types of indexes:
+* Mapped indexes, used to do elementary queries on document properties
+* Reduced indexes, allow grouping and aggregation queries
+
+### Creating a mapped index 
+A mapped index is represented as a class inheriting from `HasDocumentIndex`
+
+### Using the index to query documents 
 
 ## Using map/reduce indexes
 ### Creating a map/reduce index 
