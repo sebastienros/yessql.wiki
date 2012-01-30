@@ -3,7 +3,7 @@ The purpose the this tutorial is to understand how to save some custom objects t
 
 The full source of the tutorial can be found in the source code in the samples directoy.
 
-<a name="art-01"/>
+<a name="art-01"></a>
 # Model
 The model which will be used during this tutorial is made of a single class `BlogPost`. Here is the complete class:
 
@@ -18,7 +18,7 @@ The model which will be used during this tutorial is made of a single class `Blo
 
 This class contains different content types in order to demonstrate that we don't have to care about them during the modeling process. There is no constraint on them. As a document, it's a root aggregate, which means any related object will be persisted as only one document. In **YesSql** a document will be materialized as a single database record in the `Document` table.
 
-<a name="art-02"/>
+<a name="art-01"></a>
 # Configuring the store
 A store is just a simple relational database instance. It can be any type of SQL database, as long as NHibernate supports it. The tutorial will use Microsoft Sql Ce 4.0 but you can switch it to anyone you want.
 
