@@ -7,7 +7,7 @@ The purpose the this tutorial is to understand how to save some custom objects t
 The full source of the tutorial can be found in the source code in the samples directory.
 
 <a name="art-02"></a>
-## Model
+## Model #foo
 The model which will be used during this tutorial is made of a single class `BlogPost`. Here is the complete class:
 
     public class BlogPost
