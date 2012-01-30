@@ -67,8 +67,9 @@ Using the `QueryDocument` method doesn't give access to the inner properties of 
 
 ## Querying documents
 In YesSql queries are executed on materialized views called indexes. There are two types of indexes:
-* Mapped indexes, used to do elementary queries on document properties
-* Reduced indexes, allow grouping and aggregation queries
+
+* Mapped indexes, to do elementary queries on document properties
+* Reduced indexes, for grouping and doing queries on aggregated property values
 
 ### Creating a mapped index 
 A mapped index is represented as a class inheriting from `HasDocumentIndex`
