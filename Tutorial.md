@@ -72,9 +72,25 @@ In YesSql queries are executed on materialized views called indexes. There are t
 * Reduced indexes, for grouping and doing queries on aggregated property values
 
 ### Creating a mapped index 
-A mapped index is represented as a class inheriting from `HasDocumentIndex`
+A mapped index is represented as a class inheriting from `HasDocumentIndex`. Here is an example which will store the `Author` property of the `BlogPost` class.
 
-### Using the index to query documents 
+    public class BlogPostByAuthor : HasDocumentIndex
+    {
+        public virtual string Author { get; set; }
+
+        public override void Describe(DescribeContext context)
+        {
+            // for each BlogPost, create a BlogPostByAuthor index
+            context.For<BlogPost, BlogPostByAuthor>().Index(
+                map: blogPosts => blogPosts.Select(
+                    p => new BlogPostByAuthor {Author = p.Author})
+                );
+        }
+    }
+
+First, this class as a property `Author` which will be the author of the blog post. Then there is a `Describe` method which is used to create an index entry for each `BlogPost` instance passed to it. Those entries will be save in the database as records with an identifier, a foreign key to the `Document` table and an `Author` column. 
+
+# Using the index to query documents 
 
 ## Using map/reduce indexes
 ### Creating a map/reduce index 
