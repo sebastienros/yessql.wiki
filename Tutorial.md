@@ -1,7 +1,7 @@
 # Introduction
 The purpose the this tutorial is to understand how to save some custom objects to the documents store, create some indexes and execute some queries. This assumes you have some good knowledge of C# and are familiar with document databases concepts.
 
-The full source of the tutorial can be found in the source code in the samples directoy.
+The full source of the tutorial can be found in the source code in the samples directory.
 
 <a name="art-01"></a>
 # Model
