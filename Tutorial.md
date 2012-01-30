@@ -77,7 +77,7 @@ A mapped index is represented as a class inheriting from `HasDocumentIndex`. Her
     public class BlogPostByAuthor : HasDocumentIndex
     {
         public virtual string Author { get; set; }
-
+        
         public override void Describe(DescribeContext context)
         {
             // for each BlogPost, create a BlogPostByAuthor index
@@ -98,18 +98,18 @@ In order to have this index be used whenever a `BlogPost` is created, updated or
 
 Queries are executed directly on the map index. You can use either `QueryIndex<TIndex>()` to query the index itself, or `QueryByMappedIndex<TIndex, TResult>()` on an `ISession` instance to retrieve the associated documents.
 
-// loading blog posts by author
-using (var session = store.CreateSession())
-{
-    var ps = session.QueryByMappedIndex<BlogPostByAuthor, BlogPost>(
-        query => query.Where(x => x.Author.StartsWith("B"))
-    );
-
-    foreach (var p in ps)
+    // loading blog posts by author
+    using (var session = store.CreateSession())
     {
-        Console.WriteLine(p.Author); // > Bill
+        var ps = session.QueryByMappedIndex<BlogPostByAuthor, BlogPost>(
+            query => query.Where(x => x.Author.StartsWith("B"))
+        );
+    
+        foreach (var p in ps)
+        {
+            Console.WriteLine(p.Author); // > Bill
+        }
     }
-}
 
 This example demonstrates how to use the index to query `BlogPost` by their `Author` property.
 
