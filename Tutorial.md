@@ -4,7 +4,7 @@
 ## Presentation
 The purpose the this tutorial is to understand how to save some custom objects to the documents store, create some indexes and execute some queries. This assumes you have some good knowledge of C# and are familiar with document databases concepts.
 
-The full source of the tutorial can be found in the source code in the samples directory.
+The full source of the tutorial can be found in the source code in the samples directory here: https://github.com/sebastienros/yessql/tree/master/samples/YesSql.Samples.Hi
 
 <a name="art-02"></a>
 ## Model
