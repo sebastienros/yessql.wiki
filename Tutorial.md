@@ -72,27 +72,35 @@ In YesSql queries are executed on materialized views called indexes. There are t
 * Reduced indexes, for grouping and doing queries on aggregated property values
 
 ### Creating a mapped index 
-A mapped index is represented as a class inheriting from `HasDocumentIndex`. Here is an example which will store the `Author` property of the `BlogPost` class.
+A mapped index is represented as a class inheriting from `MapIndex`. Here is an example which will store the `Author` property of the `BlogPost` class.
 
-    public class BlogPostByAuthor : HasDocumentIndex
+    public class BlogPostByAuthor : MapIndex
     {
         public virtual string Author { get; set; }
-        
-        public override void Describe(DescribeContext context)
+    }
+
+Properties are `virtual` because it will be mapped in NHibernate to a specific table with the same name as the class.
+
+### Declaring the map logic
+Indexes have to be described in `IIndexProvider` implementations. Here is one registering `BlogPostByAuthor` by inheriting from `IndexProvider<T>`.
+
+    public class BlogPostIndexProvider : IndexProvider<BlogPost>
+    {
+        public override void Describe(DescribeContext<BlogPost> context)
         {
             // for each BlogPost, create a BlogPostByAuthor index
-            context.For<BlogPost, BlogPostByAuthor>().Index(
+            context.For<BlogPostByAuthor>().Index(
                 map: blogPosts => blogPosts.Select(
-                    p => new BlogPostByAuthor {Author = p.Author})
+                    p => new BlogPostByAuthor { Author = p.Author })
                 );
         }
     }
 
-First, this class has a property `Author` which will be the author of the blog post. Then there is a `Describe` method which is used to create an index entry for each `BlogPost` instance passed to it. Those entries will be save in the database as records with an identifier, a foreign key to the `Document` table and an `Author` column. 
+This class will tell the system how to construct the indexes from an existing `BlogPost` object. Right now there is only one index defined, but several could be described in the same provider.
 
-In order to have this index be used whenever a `BlogPost` is created, updated or delete, it needs to be registered with the store like this:
+Then the provider is registered in the system like this:
 
-    store.RegisterIndexes<BlogPostByAuthor>();
+    store.RegisterIndexes<BlogPostIndexProvider>();
 
 ### Using the map index to query documents
 
@@ -114,5 +122,69 @@ Queries are executed directly on the map index. You can use either `QueryIndex<T
 This example demonstrates how to use the index to query `BlogPost` by their `Author` property.
 
 ## Using map/reduce indexes
+Map/Reduce indexes are useful to construct aggregated information from multiple objects. With a map index, one index entry is related to only one object, whereas with a map/reduced, an index entry will represent some information for a set of objects.
+
 ### Creating a map/reduce index 
+
+Let's say we want to compute some indexes representing how many '`BlogPost' are published for a specific day, and also keep a trace of those posts. Here is a `BlogPostByDay` index class inheriting from `ReduceIndex`.
+
+    public class BlogPostByDay : ReduceIndex
+    {
+        [GroupKey]
+        public virtual string Day { get; set; }
+        public virtual int Count { get; set; }
+    }
+
+The difference with a `MapIndex` is that the key grouping all documents is marked with an attribute. It's useful to let YesSql automatically group object for you, and also to do lookups in the database for existing index entries.
+
+This index then needs to be described in an index provider. The only difference is that on top of a __map__ function, it also need to define how to __reduce__ those results. Ultimately a __delete__ function tells YesSql what to do with the index when a related object is deleted, the opposite of _reducing_ the index.
+
+    // for each BlogPost, aggregate in an exiting BlogPostByDay
+    context.For<BlogPostByDay, string>().Index(
+        map:
+            blogPosts => blogPosts.Select(
+            p => new BlogPostByDay {
+                    Day = p.PublishedUtc.ToString("yyyyMMdd"),
+                    Count = 1
+            }),
+        reduce: 
+            group => new BlogPostByDay {
+                Day = group.Key,
+                Count = group.Sum(p => p.Count)
+            },
+        delete: 
+            (index, map) => {
+                index.Count -= map.Sum(x => x.Count);
+
+                // if Count == 0 then delete the index
+                return index.Count > 0 ? index : null;
+            }
+    );
+
 ### Using the map/reduce index to query documents 
+Here are some examples of how to use the newly created index:
+
+    // loading blog posts by day of publication
+    using (var session = store.CreateSession())
+    {
+        var ps = session.QueryByReducedIndex<BlogPostByDay, BlogPost>(
+            query => query.Where(x => x.Day == DateTime.UtcNow.ToString("yyyyMMdd"))
+            );
+
+        foreach (var p in ps)
+        {
+            Console.WriteLine(p.PublishedUtc); // > [Now]
+        }
+    }
+
+    // counting blog posts by day
+    using (var session = store.CreateSession())
+    {
+        var days = session.QueryIndex<BlogPostByDay>().ToList();
+
+        foreach (var day in days)
+        {
+            Console.WriteLine(day.Day + ": " + day.Count); // > [Today]: 1
+        }
+    }
+
