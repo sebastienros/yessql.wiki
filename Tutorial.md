@@ -31,6 +31,8 @@ A store is represented by the `Store` class. An instance of `Store` should be un
 
 In this example the store is initialized using a connection string to a local Sql Ce database named `Store.sdf`.
 
+> At this stage you will obviously need to add a reference to `System.Data.SqlServerCe` if you want to run the application.
+
 ## Persisting a document
 The store will behave as a factory for database transactions. In YesSql they are called __sessions__. This is the same terminology as in NHibernate.
 
