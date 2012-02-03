@@ -128,7 +128,7 @@ Map/Reduce indexes are useful to construct aggregated information from multiple 
 
 ### Creating a map/reduce index 
 
-Let's say we want to compute some indexes representing how many '`BlogPost' are published for a specific day, and also keep a trace of those posts. Here is a `BlogPostByDay` index class inheriting from `ReduceIndex`.
+Let's say we want to compute some indexes representing how many '`BlogPost`' are published for a specific day, and also keep a trace of those posts. Here is a `BlogPostByDay` index class inheriting from `ReduceIndex`.
 
     public class BlogPostByDay : ReduceIndex
     {
