@@ -19,7 +19,7 @@ The model which will be used during this tutorial is made of a single class `Blo
 
 This class contains different content types in order to demonstrate that we don't have to care about them during the modeling process. There is no constraint on them. As a document, it's a root aggregate, which means any related object will be persisted as only one document. In **YesSql** a document will be materialized as a single database record in the `Document` table.
 
-<h2 name="configuration">Configuring the store<h2>
+<h2 name="configuration">Configuring the store</h2>
 A store is just a simple relational database instance. It can be any type of SQL database, as long as NHibernate supports it. The tutorial will use Microsoft Sql Ce 4.0 but you can switch it to anyone you want.
 
 A store is represented by the `Store` class. An instance of `Store` should be unique per application, a singleton. This is a common practice in database management. If you have ever used NHibernate or Entity Framework the you will find it familiar. It depends on each application to define what strategy is used to access this singleton (DI, static accessor, ...). This tutorial is based on single method call, which means it won't deal with this particular aspect.
@@ -119,7 +119,7 @@ This example demonstrates how to use the index to query `BlogPost` by their `Aut
 <h2 name="using-map-reduce-index">Using map/reduce indexes</h2>
 Map/Reduce indexes are useful to construct aggregated information from multiple objects. With a map index, one index entry is related to only one object, whereas with a map/reduced, an index entry will represent some information for a set of objects.
 
-<h2 name="creating-map-reduce-index">Creating a map/reduce index<h2>
+<h2 name="creating-map-reduce-index">Creating a map/reduce index</h2>
 Let's say we want to compute some indexes representing how many '`BlogPost`' are published for a specific day, and also keep a trace of those posts. Here is a `BlogPostByDay` index class inheriting from `ReduceIndex`.
 
     public class BlogPostByDay : ReduceIndex
