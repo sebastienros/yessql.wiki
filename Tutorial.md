@@ -91,10 +91,7 @@ Indexes have to be described in `IIndexProvider` implementations. Here is one re
         public override void Describe(DescribeContext<BlogPost> context)
         {
             // for each BlogPost, create a BlogPostByAuthor index
-            context.For<BlogPostByAuthor>().Index(
-                map: blogPosts => blogPosts.Select(
-                    p => new BlogPostByAuthor { Author = p.Author })
-                );
+            context.For<BlogPostByAuthor>().Map(blogPost => new BlogPostByAuthor { Author = blogPost.Author });
         }
     }
 
@@ -142,26 +139,21 @@ The difference with a `MapIndex` is that the key grouping all documents is marke
 This index then needs to be described in an index provider. The only difference is that on top of a __map__ function, it also need to define how to __reduce__ those results. Ultimately a __delete__ function tells YesSql what to do with the index when a related object is deleted, the opposite of _reducing_ the index.
 
     // for each BlogPost, aggregate in an exiting BlogPostByDay
-    context.For<BlogPostByDay, string>().Index(
-        map:
-            blogPosts => blogPosts.Select(
-            p => new BlogPostByDay {
-                    Day = p.PublishedUtc.ToString("yyyyMMdd"),
+    context.For<BlogPostByDay, string>()
+        .Map( blogPost => new BlogPostByDay {
+                    Day = blogPost.PublishedUtc.ToString("yyyyMMdd"),
                     Count = 1
-            }),
-        reduce: 
-            group => new BlogPostByDay {
+            })
+        .Reduce( group => new BlogPostByDay {
                 Day = group.Key,
                 Count = group.Sum(p => p.Count)
-            },
-        delete: 
-            (index, map) => {
+            }
+        .Delete( (index, map) => {
                 index.Count -= map.Sum(x => x.Count);
 
                 // if Count == 0 then delete the index
                 return index.Count > 0 ? index : null;
-            }
-    );
+            });
 
 ### Using the map/reduce index to query documents 
 Here are some examples of how to use the newly created index:
