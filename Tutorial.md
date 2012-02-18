@@ -140,7 +140,7 @@ This index then needs to be described in an index provider. The only difference 
         .Reduce( group => new BlogPostByDay {
                 Day = group.Key,
                 Count = group.Sum(p => p.Count)
-            }
+            })
         .Delete( (index, map) => {
                 index.Count -= map.Sum(x => x.Count);
 
