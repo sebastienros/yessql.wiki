@@ -124,14 +124,11 @@ Let's say we want to compute some indexes representing how many '`BlogPost`' are
 
     public class BlogPostByDay : ReduceIndex
     {
-        [GroupKey]
         public virtual string Day { get; set; }
         public virtual int Count { get; set; }
     }
 
-The difference with a `MapIndex` is that the key grouping all documents is marked with an attribute. It's useful to let YesSql automatically group object for you, and also to do lookups in the database for existing index entries.
-
-This index then needs to be described in an index provider. The only difference is that on top of a __map__ function, it also need to define how to __reduce__ those results. Ultimately a __delete__ function tells YesSql what to do with the index when a related object is deleted, the opposite of _reducing_ the index.
+This index then needs to be described in an index provider. The only difference is that on top of a __map__ function, it also need to define how to __group__ and also __reduce__ those results. Ultimately a __delete__ function tells YesSql what to do with the index when a related object is deleted, the opposite of _reducing_ the index.
 
     // for each BlogPost, aggregate in an exiting BlogPostByDay
     context.For<BlogPostByDay, string>()
@@ -139,6 +136,7 @@ This index then needs to be described in an index provider. The only difference 
                     Day = blogPost.PublishedUtc.ToString("yyyyMMdd"),
                     Count = 1
             })
+        .Group( blogPost => blogPost.Day )
         .Reduce( group => new BlogPostByDay {
                 Day = group.Key,
                 Count = group.Sum(p => p.Count)
