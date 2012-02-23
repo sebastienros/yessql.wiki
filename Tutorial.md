@@ -58,11 +58,11 @@ Now that a document has been saved in the store, we might need to retrieve it. I
     // loading a single blog post
     using(var session = store.CreateSession())
     {
-        var p = session.QueryDocument<BlogPost>(query => query.FirstOrDefault());
+        var p = session.Query<BlogPost>().FirstOrDefault();
         Console.WriteLine(p.Title); // > Hello YesSql
     }
 
-Using the `QueryDocument` method doesn't give access to the inner properties of the documents themselves, which is a major limitations for most real scenarios. To do such queries, you will need to create some dedicated indexes.
+Using the `Query` method doesn't give access to the inner properties of the documents themselves, which is a major limitation for most real scenarios. To do such queries, you will need to create some dedicated indexes.
 
 <h2 name="querying-documents">Querying documents</h2>
 In YesSql queries are executed on materialized views called indexes. There are two types of indexes:
@@ -104,9 +104,7 @@ Queries are executed directly on the map index. You can use either `QueryIndex<T
     // loading blog posts by author
     using (var session = store.CreateSession())
     {
-        var ps = session.QueryByMappedIndex<BlogPostByAuthor, BlogPost>(
-            query => query.Where(x => x.Author.StartsWith("B"))
-        );
+        var ps = session.Query<BlogPost, BlogPostByAuthor>(x => x.Author.IsLike("B%")).List();
     
         foreach (var p in ps)
         {
@@ -154,9 +152,7 @@ Here are some examples of how to use the newly created index:
     // loading blog posts by day of publication
     using (var session = store.CreateSession())
     {
-        var ps = session.QueryByReducedIndex<BlogPostByDay, BlogPost>(
-            query => query.Where(x => x.Day == DateTime.UtcNow.ToString("yyyyMMdd"))
-            );
+        var ps = session.Query<BlogPost, BlogPostByDay>(x => x.Day == DateTime.UtcNow.ToString("yyyyMMdd")).List();
 
         foreach (var p in ps)
         {
