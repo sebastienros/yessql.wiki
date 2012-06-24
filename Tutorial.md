@@ -52,11 +52,10 @@ The store will behave as a factory for database transactions. In YesSql they are
     using(var session = store.CreateSession())
     {
         session.Save(post);
-        session.Commit();
     }
 ```
 
-A call to `session.Commit()` is mandatory in order to commit the transaction. Otherwise the changes would not be taken into account. This is a key principle in YesSql to provide transaction commits.
+When the sessions is disposed, all the changes will be automatically flushed onto the database. Alternatively, if you want to handle when changes are submitted you can use `session.Flush()` explicitly. A call to `session.Cancel()` can be used to prevent the current changes from being flushed. 
 
 <h2 name="loading-document">Loading a document</h2>
 Now that a document has been saved in the store, we might need to retrieve it. It can be done in various ways which will all be explored, but the simplest one is to load a document by its type only.
