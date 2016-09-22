@@ -22,20 +22,30 @@ The model which will be used during this tutorial is made of a single class `Blo
 This class contains different content types in order to demonstrate that we don't have to care about them during the modeling process. There is no constraint on them. As a document, it's a root aggregate, which means any related object will be persisted as only one document. In **YesSql** a document will be materialized as a single database record in the `Document` table.
 
 <h2 name="configuration">Configuring the store</h2>
-A store is just a simple relational database instance. It can be any type of SQL database, as long as NHibernate supports it. The tutorial will use Microsoft Sql Ce 4.0 but you can switch it to anyone you want.
+A store is just a simple relational database instance. It can be any type of SQL database, as long as (Dapper)[https://github.com/StackExchange/dapper-dot-net] supports it. The tutorial will use Microsoft Sql Ce 4.0 but you can switch it to anyone you want.
 
-A store is represented by the `Store` class. An instance of `Store` should be unique per application, a singleton. This is a common practice in database management. If you have ever used NHibernate or Entity Framework the you will find it familiar. It depends on each application to define what strategy is used to access this singleton (DI, static accessor, ...). This tutorial is based on single method call, which means it won't deal with this particular aspect.
+A store is represented by the `Store` class. An instance of `Store` should be unique per application, a singleton. This is a common practice in database management. If you have ever used an ORM like NHibernate or Entity Framework then it will be familiar. It depends on each application to define what strategy is used to access this singleton (DI, static accessor, ...). This tutorial is based on single method call, which means it won't deal with this particular aspect.
 
 ```csharp
-    var store = new Store().Configure(MsSqlCeConfiguration.MsSqlCe40.ConnectionString("Data Source=Store.sdf"));
+    var configuration = new Configuration
+    {
+        ConnectionFactory = new DbConnectionFactory<SqliteConnection>(@"Data Source=yessql.db;Cache=Shared", true),
+        DocumentStorageFactory = new new SqlDocumentStorageFactory()
+    };
+
+    // Create a reusable store holding the configuration
+    var store = new Store(configuration);
+    
+    // Creates the necessary tables
+    store.InitializeAsync().Wait();
 ```
 
-In this example the store is initialized using a connection string to a local Sql Ce database named `Store.sdf`.
+In this example the store is initialized using a connection string to a local Sqlite database named `yessql.db`.
 
-> At this stage you will obviously need to add a reference to `System.Data.SqlServerCe` if you want to run the application.
+> At this stage you will obviously need to add a reference to `Microsoft.Data.Sqlite` if you want to run the application.
 
 <h2 name="persisting-document">Persisting a document</h2>
-The store will behave as a factory for database transactions. In YesSql they are called __sessions__. This is the same terminology as in NHibernate.
+The store will behave as a factory for database transactions. In YesSql they are called __sessions__.
 
 ```csharp
     // creating a blog post
@@ -55,7 +65,7 @@ The store will behave as a factory for database transactions. In YesSql they are
     }
 ```
 
-When the sessions is disposed, all the changes will be automatically flushed onto the database. Alternatively, if you want to handle when changes are submitted you can use `session.Flush()` explicitly. A call to `session.Cancel()` can be used to prevent the current changes from being flushed. 
+When the sessions is disposed, all the changes will be automatically flushed onto the database. Alternatively, if you want to handle when changes are flushed to the database you can use `session.CommitAsync()` explicitly, even though the transaction will actually be committed once the session is disposed. A call to `session.Cancel()` can be used to prevent the current changes from being committed. 
 
 <h2 name="loading-document">Loading a document</h2>
 Now that a document has been saved in the store, we might need to retrieve it. It can be done in various ways which will all be explored, but the simplest one is to load a document by its type only.
@@ -83,11 +93,9 @@ A mapped index is represented as a class inheriting from `MapIndex`. Here is an 
 ```csharp
     public class BlogPostByAuthor : MapIndex
     {
-        public virtual string Author { get; set; }
+        public string Author { get; set; }
     }
 ```
-
-Properties are `virtual` because it will be mapped in NHibernate to a specific table with the same name as the class.
 
 <h3 name="declaring-map">Declaring the map logic</h3>
 Indexes have to be described in `IIndexProvider` implementations. Here is one registering `BlogPostByAuthor` by inheriting from `IndexProvider<T>`.
@@ -115,7 +123,7 @@ Queries are executed directly on the map index. You can use either `QueryIndex<T
     // loading blog posts by author
     using (var session = store.CreateSession())
     {
-        var ps = session.Query<BlogPost, BlogPostByAuthor>(x => x.Author.IsLike("B%")).List();
+        var ps = await session.QueryAsync<BlogPost, BlogPostByAuthor>(x => x.Author.StartsWith("B")).List();
     
         foreach (var p in ps)
         {
@@ -168,7 +176,7 @@ Here are some examples of how to use the newly created index:
     // loading blog posts by day of publication
     using (var session = store.CreateSession())
     {
-        var ps = session.Query<BlogPost, BlogPostByDay>(x => x.Day == DateTime.UtcNow.ToString("yyyyMMdd")).List();
+        var ps = await session.QueryAsync<BlogPost, BlogPostByDay>(x => x.Day == DateTime.UtcNow.ToString("yyyyMMdd")).List();
 
         foreach (var p in ps)
         {
@@ -179,7 +187,7 @@ Here are some examples of how to use the newly created index:
     // counting blog posts by day
     using (var session = store.CreateSession())
     {
-        var days = session.QueryIndex<BlogPostByDay>().ToList();
+        var days = await session.QueryIndexAsync<BlogPostByDay>().ToList();
 
         foreach (var day in days)
         {
