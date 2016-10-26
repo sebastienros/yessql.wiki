@@ -71,11 +71,25 @@ When the sessions is disposed, all the changes will be automatically flushed ont
 Now that a document has been saved in the store, we might need to retrieve it. It can be done in various ways which will all be explored, but the simplest one is to load a document by its type only.
 
 ```csharp
-    // loading a single blog post
+    // loading an single blog post
     using(var session = store.CreateSession())
     {
         var p = session.Query<BlogPost>().FirstOrDefault();
         Console.WriteLine(p.Title); // > Hello YesSql
+    }
+```
+
+<h2 name="loading-document">Updating a document</h2>
+Updating a document and saving it back to the store should be done as part of the same session.
+
+```csharp
+    // loading an existing blog post
+    using(var session = store.CreateSession())
+    {
+        var p = session.Query<BlogPost>().FirstOrDefault();
+
+        // this change will be saved back into the same store document
+        p.Title = "A new title";
     }
 ```
 
