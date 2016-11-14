@@ -22,7 +22,7 @@ The model which will be used during this tutorial is made of a single class `Blo
 This class contains different content types in order to demonstrate that we don't have to care about them during the modeling process. There is no constraint on them. As a document, it's a root aggregate, which means any related object will be persisted as only one document. In **YesSql** a document will be materialized as a single database record in the `Document` table.
 
 <h2 name="configuration">Configuring the store</h2>
-A store is just a simple relational database instance. It can be any type of SQL database, as long as (Dapper)[https://github.com/StackExchange/dapper-dot-net] supports it. The tutorial will use Microsoft Sql Ce 4.0 but you can switch it to anyone you want.
+A store is just a simple relational database instance. It can be any type of SQL database, as long as [Dapper](https://github.com/StackExchange/dapper-dot-net) supports it. The tutorial will use Microsoft Sql Ce 4.0 but you can switch it to anyone you want.
 
 A store is represented by the `Store` class. An instance of `Store` should be unique per application, a singleton. This is a common practice in database management. If you have ever used an ORM like NHibernate or Entity Framework then it will be familiar. It depends on each application to define what strategy is used to access this singleton (DI, static accessor, ...). This tutorial is based on single method call, which means it won't deal with this particular aspect.
 
