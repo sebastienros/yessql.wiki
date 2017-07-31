@@ -133,6 +133,7 @@ Then the provider is registered in the system like this:
 
 <h3 name="using-map-index">Using the map index to query documents</h3>
 Queries are executed directly on the map index. You can use either `QueryIndex<TIndex>()` to query the index itself, or `QueryByMappedIndex<TIndex, TResult>()` on an `ISession` instance to retrieve the associated documents.
+
 ```csharp
     // loading blog posts by author
     using (var session = store.CreateSession())
