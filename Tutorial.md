@@ -1,11 +1,13 @@
 # Tutorial
 
 <h2 name="presentation">Presentation</h2>
+
 The purpose of this tutorial is to understand how to save some custom objects to the documents store, create some indexes and execute some queries. This assumes you have some good knowledge of C# and are familiar with document databases concepts.
 
 The full source of the tutorial can be found in the source code in the samples directory here: https://github.com/sebastienros/yessql/tree/master/samples/YesSql.Samples.Hi
 
 <h2 name="model">Model</h2>
+
 The model which will be used during this tutorial is made of a single class `BlogPost`. Here is the complete class:
 
 ```csharp
@@ -22,6 +24,7 @@ The model which will be used during this tutorial is made of a single class `Blo
 This class contains different content types in order to demonstrate that we don't have to care about them during the modeling process. There is no constraint on them. As a document, it's a root aggregate, which means any related object will be persisted as only one document. In **YesSql** a document will be materialized as a single database record in the `Document` table.
 
 <h2 name="configuration">Configuring the store</h2>
+
 A store is just a simple relational database instance. It can be any type of SQL database, as long as [Dapper](https://github.com/StackExchange/dapper-dot-net) supports it. The tutorial will use Microsoft Sql Ce 4.0 but you can switch it to anyone you want.
 
 A store is represented by the `Store` class. An instance of `Store` should be unique per application, a singleton. This is a common practice in database management. If you have ever used an ORM like NHibernate or Entity Framework then it will be familiar. It depends on each application to define what strategy is used to access this singleton (DI, static accessor, ...). This tutorial is based on single method call, which means it won't deal with this particular aspect.
@@ -45,6 +48,7 @@ In this example the store is initialized using a connection string to a local Sq
 > At this stage you will obviously need to add a reference to `Microsoft.Data.Sqlite` if you want to run the application.
 
 <h2 name="persisting-document">Persisting a document</h2>
+
 The store will behave as a factory for database transactions. In YesSql they are called __sessions__.
 
 ```csharp
@@ -80,6 +84,7 @@ Now that a document has been saved in the store, we might need to retrieve it. I
 ```
 
 <h2 name="loading-document">Updating a document</h2>
+
 Updating a document and saving it back to the store should be done as part of the same session.
 
 ```csharp
@@ -102,6 +107,7 @@ In YesSql queries are executed on materialized views called indexes. There are t
 * Reduced indexes, for grouping and doing queries on aggregated property values
 
 <h3 name="creating-mapped-index">Creating a mapped index</h3>
+
 A mapped index is represented as a class inheriting from `MapIndex`. Here is an example which will store the `Author` property of the `BlogPost` class.
 
 ```csharp
@@ -112,6 +118,7 @@ A mapped index is represented as a class inheriting from `MapIndex`. Here is an 
 ```
 
 <h3 name="declaring-map">Declaring the map logic</h3>
+
 Indexes have to be described in `IIndexProvider` implementations. Here is one registering `BlogPostByAuthor` by inheriting from `IndexProvider<T>`.
 
 ```csharp
@@ -132,6 +139,7 @@ Then the provider is registered in the system like this:
     store.RegisterIndexes<BlogPostIndexProvider>();
 
 <h3 name="using-map-index">Using the map index to query documents</h3>
+
 Queries are executed directly on the map index. You can use either `QueryIndex<TIndex>()` to query the index itself, or `QueryByMappedIndex<TIndex, TResult>()` on an `ISession` instance to retrieve the associated documents.
 
 ```csharp
@@ -149,9 +157,11 @@ Queries are executed directly on the map index. You can use either `QueryIndex<T
 This example demonstrates how to use the index to query `BlogPost` by their `Author` property.
 
 <h2 name="using-map-reduce-index">Using map/reduce indexes</h2>
+
 Map/Reduce indexes are useful to construct aggregated information from multiple objects. With a map index, one index entry is related to only one object, whereas with a map/reduced, an index entry will represent some information for a set of objects.
 
 <h2 name="creating-map-reduce-index">Creating a map/reduce index</h2>
+
 Let's say we want to compute some indexes representing how many '`BlogPost`' are published for a specific day, and also keep a trace of those posts. Here is a `BlogPostByDay` index class inheriting from `ReduceIndex`.
 
 ```csharp
@@ -185,6 +195,7 @@ This index then needs to be described in an index provider. The only difference 
 ```
 
 <h3 name="using-map-reduce-index">Using the map/reduce index to query documents</h3>
+
 Here are some examples of how to use the newly created index:
 
 ```csharp
