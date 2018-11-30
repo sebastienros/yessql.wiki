@@ -33,7 +33,7 @@ A store is represented by the `Store` class. An instance of `Store` should be un
     var configuration = new Configuration
     {
         ConnectionFactory = new DbConnectionFactory<SqliteConnection>(@"Data Source=yessql.db;Cache=Shared", true),
-        DocumentStorageFactory = new new SqlDocumentStorageFactory()
+        DocumentStorageFactory = new SqlDocumentStorageFactory()
     };
 
     // Create a reusable store holding the configuration
