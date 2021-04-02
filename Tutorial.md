@@ -30,22 +30,14 @@ A store is just a simple relational database instance. It can be any type of SQL
 A store is represented by the `Store` class. An instance of `Store` should be unique per application, a singleton. This is a common practice in database management. If you have ever used an ORM like NHibernate or Entity Framework then it will be familiar. It depends on each application to define what strategy is used to access this singleton (DI, static accessor, ...). This tutorial is based on single method call, which means it won't deal with this particular aspect.
 
 ```csharp
-    var configuration = new Configuration
-    {
-        ConnectionFactory = new DbConnectionFactory<SqliteConnection>(@"Data Source=yessql.db;Cache=Shared", true),
-        DocumentStorageFactory = new SqlDocumentStorageFactory()
-    };
-
-    // Create a reusable store holding the configuration
-    var store = new Store(configuration);
-    
-    // Creates the necessary tables
-    store.InitializeAsync().Wait();
+  var store = await StoreFactory.CreateAndInitializeAsync(
+    new Configuration()
+      .UseSqlite(@"Data Source=yessql.db;Cache=Shared")
+      .SetTablePrefix("Hi")
+    );
 ```
 
 In this example the store is initialized using a connection string to a local Sqlite database named `yessql.db`.
-
-> At this stage you will obviously need to add a reference to `Microsoft.Data.Sqlite` if you want to run the application.
 
 <h2 name="persisting-document">Persisting a document</h2>
 
@@ -63,22 +55,24 @@ The store will behave as a factory for database transactions. In YesSql they are
     };
 
     // saving the post to the database
-    using(var session = store.CreateSession())
+    await using(var session = store.CreateSession())
     {
         session.Save(post);
+
+        await session.SaveChangesAsync();
     }
 ```
 
-When the sessions is disposed, all the changes will be automatically flushed onto the database. Alternatively, if you want to handle when changes are flushed to the database you can use `session.CommitAsync()` explicitly, even though the transaction will actually be committed once the session is disposed. A call to `session.Cancel()` can be used to prevent the current changes from being committed. 
+To save the changes, like a new document, call `await session.SaveChangesAsync()` explicitly. A call to `await session.CancelAsync()` can be used to prevent the current changes from being committed. 
 
 <h2 name="loading-document">Loading a document</h2>
 Now that a document has been saved in the store, we might need to retrieve it. It can be done in various ways which will all be explored, but the simplest one is to load a document by its type only.
 
 ```csharp
     // loading an single blog post
-    using(var session = store.CreateSession())
+    await using(var session = store.CreateSession())
     {
-        var p = session.Query<BlogPost>().FirstOrDefault();
+        var p = await session.Query<BlogPost>().FirstOrDefaultAsync();
         Console.WriteLine(p.Title); // > Hello YesSql
     }
 ```
@@ -89,9 +83,9 @@ Updating a document and saving it back to the store should be done as part of th
 
 ```csharp
     // loading an existing blog post
-    using(var session = store.CreateSession())
+    await using(var session = store.CreateSession())
     {
-        var p = session.Query<BlogPost>().FirstOrDefault();
+        var p = session.Query<BlogPost>().FirstOrDefaultAsync();
 
         // this change will be saved back into the same store document
         p.Title = "A new title";
@@ -144,9 +138,9 @@ Queries are executed directly on the map index. You can use either `QueryIndex<T
 
 ```csharp
     // loading blog posts by author
-    using (var session = store.CreateSession())
+    await using (var session = store.CreateSession())
     {
-        var ps = await session.QueryAsync<BlogPost, BlogPostByAuthor>(x => x.Author.StartsWith("B")).List();
+        var ps = await session.QueryAsync<BlogPost, BlogPostByAuthor>(x => x.Author.StartsWith("B")).ListAsync();
     
         foreach (var p in ps)
         {
@@ -200,9 +194,9 @@ Here are some examples of how to use the newly created index:
 
 ```csharp
     // loading blog posts by day of publication
-    using (var session = store.CreateSession())
+    await using (var session = store.CreateSession())
     {
-        var ps = await session.QueryAsync<BlogPost, BlogPostByDay>(x => x.Day == DateTime.UtcNow.ToString("yyyyMMdd")).List();
+        var ps = await session.QueryAsync<BlogPost, BlogPostByDay>(x => x.Day == DateTime.UtcNow.ToString("yyyyMMdd")).ListAsync();
 
         foreach (var p in ps)
         {
@@ -211,9 +205,9 @@ Here are some examples of how to use the newly created index:
     }
 
     // counting blog posts by day
-    using (var session = store.CreateSession())
+    await using (var session = store.CreateSession())
     {
-        var days = await session.QueryIndexAsync<BlogPostByDay>().ToList();
+        var days = await session.QueryIndexAsync<BlogPostByDay>().ToListAsync();
 
         foreach (var day in days)
         {
