@@ -25,7 +25,7 @@ This class contains different content types in order to demonstrate that we don'
 
 <h2 name="configuration">Configuring the store</h2>
 
-A store is just a simple relational database instance. It can be any type of SQL database, as long as [Dapper](https://github.com/StackExchange/dapper-dot-net) supports it. The tutorial will use Microsoft Sql Ce 4.0 but you can switch it to anyone you want.
+A store is just a simple relational database instance. It can be any type of SQL database, as long as [Dapper](https://github.com/StackExchange/dapper-dot-net) supports it. The tutorial will use SqLite but you can switch it to anyone you want.
 
 A store is represented by the `Store` class. An instance of `Store` should be unique per application, a singleton. This is a common practice in database management. If you have ever used an ORM like NHibernate or Entity Framework then it will be familiar. It depends on each application to define what strategy is used to access this singleton (DI, static accessor, ...). This tutorial is based on single method call, which means it won't deal with this particular aspect.
 
@@ -85,7 +85,7 @@ Updating a document and saving it back to the store should be done as part of th
     // loading an existing blog post
     await using(var session = store.CreateSession())
     {
-        var p = session.Query<BlogPost>().FirstOrDefaultAsync();
+        var p = await session.Query<BlogPost>().FirstOrDefaultAsync();
 
         // this change will be saved back into the same store document
         p.Title = "A new title";
@@ -134,13 +134,13 @@ Then the provider is registered in the system like this:
 
 <h3 name="using-map-index">Using the map index to query documents</h3>
 
-Queries are executed directly on the map index. You can use either `QueryIndex<TIndex>()` to query the index itself, or `QueryByMappedIndex<TIndex, TResult>()` on an `ISession` instance to retrieve the associated documents.
+Queries are executed directly on the map index. You can use either `QueryIndex<TIndex>()` to query the index itself, or `Query<T, TIndex>()` on an `ISession` instance to retrieve the associated documents.
 
 ```csharp
     // loading blog posts by author
     await using (var session = store.CreateSession())
     {
-        var ps = await session.QueryAsync<BlogPost, BlogPostByAuthor>(x => x.Author.StartsWith("B")).ListAsync();
+        var ps = await session.Query<BlogPost, BlogPostByAuthor>(x => x.Author.StartsWith("B")).ListAsync();
     
         foreach (var p in ps)
         {
@@ -196,7 +196,7 @@ Here are some examples of how to use the newly created index:
     // loading blog posts by day of publication
     await using (var session = store.CreateSession())
     {
-        var ps = await session.QueryAsync<BlogPost, BlogPostByDay>(x => x.Day == DateTime.UtcNow.ToString("yyyyMMdd")).ListAsync();
+        var ps = await session.Query<BlogPost, BlogPostByDay>(x => x.Day == DateTime.UtcNow.ToString("yyyyMMdd")).ListAsync();
 
         foreach (var p in ps)
         {
@@ -207,7 +207,7 @@ Here are some examples of how to use the newly created index:
     // counting blog posts by day
     await using (var session = store.CreateSession())
     {
-        var days = await session.QueryIndexAsync<BlogPostByDay>().ToListAsync();
+        var days = await session.QueryIndex<BlogPostByDay>().ListAsync();
 
         foreach (var day in days)
         {
