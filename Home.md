@@ -14,4 +14,4 @@
         1. [Creating a map/reduce index](/sebastienros/yessql/wiki/Tutorial#wiki-creating-map-reduce-index)
         2. [Using the map/reduce index to query documents](/sebastienros/yessql/wiki/Tutorial#wiki-using-map-reduce-index)
 
-* [Query Filters](/sebastienros/yessql/wiki/Filters)
+* [Query Filters](/sebastienros/yessql/wiki/Query-Filters)
