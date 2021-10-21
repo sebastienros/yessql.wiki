@@ -89,6 +89,10 @@ Updating a document and saving it back to the store should be done as part of th
 
         // this change will be saved back into the same store document
         p.Title = "A new title";
+
+        session.Save(p); 
+
+        await session.SaveChangesAsync(); 
     }
 ```
 
