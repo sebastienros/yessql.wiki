@@ -92,7 +92,7 @@ Updating a document and saving it back to the store should be done as part of th
 
         session.Save(p); 
 
-        await session.SaveChangesAsync(); 
+        await session.SaveChangesAsync(); // or: await session.FlushAsync(); 
     }
 ```
 
