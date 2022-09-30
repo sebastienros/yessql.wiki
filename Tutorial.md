@@ -220,4 +220,4 @@ Here are some examples of how to use the newly created index:
     }
 ```
 
-YesSql ReduceIndex support one record spawning multiple index record, also updating count numbers correctly when updating a document, such as, changeing the category of an arcitile.  Demo code: https://github.com/sebastienros/yessql/issues/431
+YesSql ReduceIndex support one record spawning multiple index record, also updating count numbers correctly when updating a document, such as, changeing the category of an article.  Demo code: https://github.com/sebastienros/yessql/issues/431
