@@ -32,7 +32,7 @@ A store is represented by the `Store` class. An instance of `Store` should be un
 ```csharp
   var store = await StoreFactory.CreateAndInitializeAsync(
     new Configuration()
-      .UseSqlite(@"Data Source=yessql.db;Cache=Shared")
+      .UseSqLite(@"Data Source=yessql.db;Cache=Shared")
       .SetTablePrefix("Hi")
     );
 ```
